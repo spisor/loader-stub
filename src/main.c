@@ -1,45 +1,48 @@
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-
 #include "cli/output.h"
+#include "program/environment.h"
 #include "program/program.h"
 #include "runtime/changes.h"
+#include "spisor/allocation.h"
+#include "spisor/path.h"
 
 #if defined(_WIN32)
 #include <wchar.h>
 
 #include "cli/arguments.h"
-#define USER_HOME "USERPROFILE"
+#define IS_WINDOWS 1
 #else
-#define USER_HOME "HOME"
+#define IS_WINDOWS 0
 #endif
 
-#define PATH_SIZE 4096
 #define ENTRY_TEXT "spisor looks after this Quill\n"
 
-/** Where Quill keeps its settings, and the folder and the file of it that are this loader's. */
+/** Where Quill keeps its settings: the folder its variable names, or the one it makes in the user's. */
+static const spisor_program_home_place HOMES[] = {{"QUILL_HOME", NULL, 0}, {NULL, ".quill", 0}};
+
+/** The home of Quill, and the folder and the file of it that are this loader's. */
 typedef struct quill_places {
-    char home[PATH_SIZE];
-    char folder[PATH_SIZE];
-    char entry[PATH_SIZE];
+    char *home;
+    char *folder;
+    char *entry;
 } quill_places;
 
-static int join(char *joined, const char *folder, const char *name) {
-    int length = snprintf(joined, PATH_SIZE, "%s/%s", folder, name);
-    return length > 0 && length < PATH_SIZE;
+static char *join(const char *folder, const char *name) {
+    const char *segments[2] = {folder, name};
+    return folder == NULL ? NULL : spisor_path_join(IS_WINDOWS, segments, 2);
 }
 
-static int find_places(quill_places *places) {
-    const char *user = getenv(USER_HOME);
-    return user != NULL && join(places->home, user, ".quill") && join(places->folder, places->home, "spisor") &&
-           join(places->entry, places->folder, "entry.txt");
+/** Fills places, for free_places whatever is answered; 0 with *refusal set, or with it NULL when memory runs out. */
+static int find_places(spisor_program *program, quill_places *places, cJSON **refusal) {
+    places->home = spisor_program_find_home(program, HOMES, sizeof HOMES / sizeof *HOMES, refusal);
+    places->folder = join(places->home, "spisor");
+    places->entry = join(places->folder, "entry.txt");
+    return places->entry != NULL;
 }
 
-/** Closes the program and says why it stopped; the exit code. */
-static int refuse(spisor_program *program, cJSON *refusal) {
-    spisor_program_close(program);
-    return cli_refuse(refusal);
+static void free_places(quill_places *places) {
+    spisor_memory_release(places->entry);
+    spisor_memory_release(places->folder);
+    spisor_memory_release(places->home);
 }
 
 /** Registers the loader with its entry in Quill: whole for an install, or at any other start what is left of it. */
@@ -68,23 +71,17 @@ static int run(int count, char **arguments) {
     if (!spisor_program_open(&program, count - 1, arguments + 1, &refusal)) {
         return cli_refuse(refusal);
     }
-    if (!find_places(&places)) {
-        spisor_program_say(program, "the folder of your user is not known: set " USER_HOME);
-        spisor_program_close(program);
-        return 1;
-    }
-    if (!register_quill(program, &places, &refusal)) {
-        return refuse(program, refusal);
-    }
+    int is_registered = find_places(program, &places, &refusal) && register_quill(program, &places, &refusal);
+    free_places(&places);
     spisor_program_close(program);
-    return 0;
+    return is_registered ? CLI_EXIT_DONE : cli_refuse(refusal);
 }
 
 #if defined(_WIN32)
 
 int wmain(int count, wchar_t **wide) {
     char **arguments = cli_utf8_arguments(count, wide);
-    int code = arguments == NULL ? 2 : run(count, arguments);
+    int code = arguments == NULL ? CLI_EXIT_MISUSED : run(count, arguments);
     cli_free_arguments(arguments, count);
     return code;
 }

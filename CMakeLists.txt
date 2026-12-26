@@ -12,7 +12,7 @@ set(SPISOR_PROGRAM ON)
 add_subdirectory(siblings/library ${PROJECT_BINARY_DIR}/siblings/library EXCLUDE_FROM_ALL)
 
 add_executable(quill-loader src/main.c)
-target_link_libraries(quill-loader PRIVATE spisor_program spisor_allocator naula)
+target_link_libraries(quill-loader PRIVATE spisor_program spisor_allocator)
 spisor_strict_warnings(quill-loader)
 
 enable_testing()

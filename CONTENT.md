@@ -14,5 +14,5 @@ not offer yet, and the tests through a whole install come with it.
 
 - `host.json` says what the loader is: its id, its name for the user, its commands and the libraries it runs with.
 - `src/main.c` is the loader.
-- `CMakeLists.txt` turns on `SPISOR_PROGRAM` and links `spisor_program`, `spisor_allocator` and `naula`.
+- `CMakeLists.txt` turns on `SPISOR_PROGRAM` and links `spisor_program` and `spisor_allocator`.
 - `repo.json` pins what stands in `siblings/`.
