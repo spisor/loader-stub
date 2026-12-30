@@ -10,6 +10,7 @@
 #define LOADER "quill-loader"
 #define EDITOR "quill" EXECUTABLE_ENDING
 #define EDITOR_EXIT_CODE 7
+#define REFUSED_EXIT_CODE 1
 #define NOT_FOUND "Quill was not found on your PATH"
 #define WAIT_MILLISECONDS 120000
 
@@ -32,7 +33,7 @@ static char *manifest_members(void) {
     return members;
 }
 
-static void list_runtime(install_base *base) {
+static void list_built_runtime(install_base *base) {
     size_t length = 0;
     spisor_read_outcome outcome = SPISOR_READ_FAILED;
     char *declaration = (char *)spisor_read_file_reporting(RUNTIME_DECLARATION_PATH, &length, &outcome);
@@ -42,7 +43,7 @@ static void list_runtime(install_base *base) {
     spisor_memory_release(declaration);
 }
 
-static void list_loader(install_base *base) {
+static void list_quill_loader(install_base *base) {
     char core[256];
     char *members = manifest_members();
     snprintf(core, sizeof core, "%s/%s", runtime_platform_key(), WEIVEL_CORE_NAME);
@@ -56,8 +57,8 @@ static void start_quill_world(host_world *world) {
     start_world_at(world, "quill", "walk");
     expect_scratch_places(world);
     list_native_spisor_host(&world->base, "1.0.0");
-    list_runtime(&world->base);
-    list_loader(&world->base);
+    list_built_runtime(&world->base);
+    list_quill_loader(&world->base);
     write_catalog(&world->base);
 }
 
@@ -114,7 +115,7 @@ int main(void) {
     expect_entry(&world);
     expect_command(&world, EDITOR_EXIT_CODE, "[two words][--flag]", "the command");
     take_editor_away(&world);
-    expect_command(&world, CLI_EXIT_REFUSED, NOT_FOUND, "the command once Quill is gone");
+    expect_command(&world, REFUSED_EXIT_CODE, NOT_FOUND, "the command once Quill is gone");
     finish_world(&world);
     return check_failures == 0 ? 0 : 1;
 }
