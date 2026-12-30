@@ -65,16 +65,19 @@ static void free_places(quill_places *places) {
 
 /** The whole registration for an install, and at any other start what an install left undone. */
 static int register_places(spisor_program *program, const quill_places *places, cJSON **refusal) {
+    runtime_change home = SPISOR_INIT(runtime_change);
     runtime_change folder = SPISOR_INIT(runtime_change);
     runtime_change entry = SPISOR_INIT(runtime_change);
+    home.kind = RUNTIME_CHANGE_KIND_DIRECTORY;
+    home.path = places->home;
     folder.kind = RUNTIME_CHANGE_KIND_DIRECTORY;
     folder.path = places->folder;
     entry.kind = RUNTIME_CHANGE_KIND_FILE;
     entry.path = places->entry;
     entry.content = ENTRY_TEXT;
-    const runtime_settled_change changes[] = {{&folder}, {&entry}};
+    const runtime_settled_change changes[] = {{&home}, {&folder}, {&entry}};
     const spisor_program_registration registration = {
-        .home = places->home, .requires_command = 1, .root = places->folder, .changes = changes, .change_count = 2};
+        .home = places->home, .requires_command = 1, .root = places->folder, .changes = changes, .change_count = 3};
     return spisor_program_is_registering(program)
                ? spisor_program_register(program, &registration, NULL, refusal)
                : spisor_program_finish_registration(program, &registration, refusal);
