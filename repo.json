@@ -1,0 +1,92 @@
+{
+  "format": 3,
+  "name": "loader-stub",
+  "description": "The smallest loader for spisor, for an invented application, to copy when you write your own.",
+  "topics": [
+    "shared"
+  ],
+  "implements": [
+    {
+      "id": "git:db22cf016187d41a7d0d0849c3f029b4f5151700",
+      "at": [
+        "github:1497760831"
+      ],
+      "standards": [
+        {
+          "name": "versions",
+          "version": 1
+        },
+        {
+          "name": "git",
+          "version": 1
+        },
+        {
+          "name": "naming",
+          "version": 1
+        },
+        {
+          "name": "gitignore",
+          "version": 1
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "id": "git:47990e995ce01f1ae67bc22efb0559e9542ee1f0",
+      "at": [
+        "github:1434914426"
+      ],
+      "commit": "4efb1931224335e521769518fe0471af9828ea19",
+      "path": "siblings/library"
+    },
+    {
+      "id": "git:48f4f179323bba14d0bbde60183da7c9d50acdbb",
+      "at": [
+        "github:1455223370"
+      ],
+      "commit": "536ddaae53c1aec389356eff300286fc44a5bc5e",
+      "path": "siblings/core"
+    },
+    {
+      "id": "git:d343862b1b1c21340122e4cc3c30793431ffad22",
+      "at": [
+        "github:1456093642"
+      ],
+      "commit": "e9596ca1076ae831d24489d1f704d1605b578935",
+      "path": "siblings/standard"
+    },
+    {
+      "id": "git:7a5a7e6514447b1319909a2f20ad10c43ffc3237",
+      "at": [
+        "github:1457141747"
+      ],
+      "commit": "03b59792cd670b6350d1fadcca2bd850a0476b05",
+      "path": "siblings/c"
+    },
+    {
+      "id": "git:c6dddbd02bad9654ed58cdb0feb360934d105dec",
+      "at": [
+        "github:321154"
+      ],
+      "commit": "0051b11c99779f8aa9ea912919c8421dea3e7a24",
+      "path": "siblings/libffi"
+    },
+    {
+      "id": "git:f208cfe09b23274fafce2cb15d10451f1bb3b9f8",
+      "at": [
+        "github:1472199689"
+      ],
+      "commit": "23b176faf1d1c29b516bbb8cf00dacbf18d31baa",
+      "path": "siblings/naula"
+    },
+    {
+      "id": "git:afb130120c6e180eb1c4ab4d014ee5b52d711aca",
+      "at": [
+        "github:1485076390"
+      ],
+      "commit": "03e6728ab876c569d2f7cfc50c268d11a0747229",
+      "path": "siblings/download"
+    }
+  ]
+}

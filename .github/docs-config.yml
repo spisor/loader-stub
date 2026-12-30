@@ -1,0 +1,7 @@
+kind: generic
+description: "The smallest loader for spisor, for an invented application, to copy when you write your own."
+sections:
+  - title
+  - description
+  - content
+  - license-badge
