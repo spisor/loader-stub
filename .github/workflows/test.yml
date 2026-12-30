@@ -14,3 +14,30 @@ jobs:
       cmake_configure: '-S . -B build -DCMAKE_BUILD_TYPE=Release'
       cmake_build: '--build build --config Release'
       cmake_test: 'ctest --test-dir build --output-on-failure -C Release'
+
+  neutral:
+    uses: intisy/workflows/.github/workflows/neutral.yml@67018dd07fab2897d56031acca3af3a66ff90171
+    with:
+      commit: 67018dd07fab2897d56031acca3af3a66ff90171
+
+  promote:
+    needs: [test, neutral]
+    uses: intisy/workflows/.github/workflows/promote.yml@main
+    with:
+      neutral: true
+      neutral_check: neutral
+    permissions:
+      contents: write
+      statuses: write
+
+  # A promotion is pushed with the job token and starts no workflow, so the README is rendered here.
+  readme:
+    needs: promote
+    if: ${{ github.event_name == 'push' && github.ref_name == vars.DEVELOPMENT_BRANCH }}
+    uses: intisy/workflows/.github/workflows/readme.yml@main
+    with:
+      neutral: true
+      neutral_check: neutral
+    permissions:
+      contents: write
+      statuses: write
